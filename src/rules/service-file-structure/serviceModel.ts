@@ -35,50 +35,13 @@ export type ServiceValidation = (context: ServiceRuleContext, model: ServiceMode
 export type ServiceFileValidation = (context: ServiceRuleContext) => void;
 
 /**
- * Describes a top-level `const x = new SomeClass()` binding: whether it is the
- * exempt singleton for this service, plus the bound name and declarator for
- * follow-up checks.
- */
-export type SingletonInfo = {
-  isSingleton: boolean;
-  name?: string;
-  declarator?: TSESTree.LetOrConstOrVarDeclarator;
-};
-
-/**
  * Derives the conventional singleton instance name from a class name by
  * lowercasing the first character (e.g. `WakeLockService` -> `wakeLockService`).
  *
  * @param className The service class name
  */
-export const instanceNameFor = (className: string): string =>
+const instanceNameFor = (className: string): string =>
   `${className.charAt(0).toLowerCase()}${className.slice(1)}`;
-
-/**
- * Inspects a top-level variable declaration and reports whether it is the one
- * exempt singleton binding `const <name> = new <className>()`.
- *
- * @param node The variable declaration statement
- * @param className The file's single service class name
- */
-export const singletonInfo = (
-  node: TSESTree.VariableDeclaration,
-  className: string
-): SingletonInfo => {
-  if (node.kind !== 'const' || node.declarations.length !== 1) {
-    return { isSingleton: false };
-  }
-  const [declarator] = node.declarations;
-  const isSingleton =
-    declarator.id.type === AST_NODE_TYPES.Identifier &&
-    declarator.init?.type === AST_NODE_TYPES.NewExpression &&
-    declarator.init.callee.type === AST_NODE_TYPES.Identifier &&
-    declarator.init.callee.name === className;
-  if (!isSingleton || declarator.id.type !== AST_NODE_TYPES.Identifier) {
-    return { isSingleton: false };
-  }
-  return { isSingleton: true, name: declarator.id.name, declarator };
-};
 
 /**
  * Collects the file's top-level classes (bare or exported) and, if there is
