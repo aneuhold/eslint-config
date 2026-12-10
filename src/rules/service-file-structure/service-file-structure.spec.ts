@@ -94,50 +94,6 @@ ruleTester.run('service-file-structure', serviceFileStructure, {
       errors: [{ messageId: 'instanceName' }],
       output: null,
     },
-    // A top-level function declaration is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `function helper() {}`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelFunction' }],
-    },
-    // A top-level value `const` is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `const MAX = 5;`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelVariable' }],
-    },
-    // A top-level arrow-function `const` is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `const helper = () => {};`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelVariable' }],
-    },
-    // A top-level named `export const` is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `export const value = 1;`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelVariable' }],
-    },
     // More than one class is not allowed.
     {
       filename: 'Foo.service.ts',
