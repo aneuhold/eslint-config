@@ -34,3 +34,23 @@ jobs:
 
       - name: Run Tests
         run: pnpm test
+
+  checkVersionBump:
+    name: 'Check Version Bump'
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check that the package version differs from main
+        run: |
+          current_version=$(jq -r .version package.json)
+          main_version=$(git show origin/main:package.json | jq -r .version)
+          echo "Current version: $current_version"
+          echo "Main version: $main_version"
+          if [ "$current_version" = "$main_version" ]; then
+            echo "::error file=package.json::Version not bumped. Update the version in package.json."
+            exit 1
+          fi
