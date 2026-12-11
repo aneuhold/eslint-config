@@ -1,5 +1,6 @@
 import { RuleTester } from '@typescript-eslint/rule-tester';
 import { setupEslintRuleTester } from '../../utils/eslintTestSetup';
+import { joinLines } from '../../utils/joinLines';
 import { serviceFileStructure } from './service-file-structure';
 
 setupEslintRuleTester();
@@ -18,13 +19,13 @@ const ruleTester = new RuleTester({
  */
 const validService = (className: string): string => {
   const instance = `${className.charAt(0).toLowerCase()}${className.slice(1)}`;
-  return [
+  return joinLines(
     `class ${className} {`,
-    `  private helper(): void {}`,
+    `  #helper(): void {}`,
     `}`,
     `const ${instance} = new ${className}();`,
-    `export default ${instance};`,
-  ].join('\n');
+    `export default ${instance};`
+  );
 };
 
 ruleTester.run('service-file-structure', serviceFileStructure, {
@@ -41,7 +42,7 @@ ruleTester.run('service-file-structure', serviceFileStructure, {
     // Exporting the named class as default is also allowed.
     {
       filename: 'Foo.service.ts',
-      code: [`class FooService {}`, `export default FooService;`].join('\n'),
+      code: joinLines(`class FooService {}`, `export default FooService;`),
     },
     // Out-of-scope file: not a service name, so anything goes.
     { filename: 'helpers.ts', code: `export function stray() {}` },
@@ -66,87 +67,45 @@ ruleTester.run('service-file-structure', serviceFileStructure, {
     // Inline `export default new X()` is rewritten to the two-line form.
     {
       filename: 'Foo.service.ts',
-      code: [`class FooService {}`, `export default new FooService();`].join('\n'),
+      code: joinLines(`class FooService {}`, `export default new FooService();`),
       errors: [{ messageId: 'trailingInstanceExport' }],
-      output: [
+      output: joinLines(
         `class FooService {}`,
         `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
+        `export default fooService;`
+      ),
     },
     // Constructor arguments are preserved by the fix.
     {
       filename: 'Foo.service.ts',
-      code: [`class FooService {}`, `export default new FooService(1, 2);`].join('\n'),
+      code: joinLines(`class FooService {}`, `export default new FooService(1, 2);`),
       errors: [{ messageId: 'trailingInstanceExport' }],
-      output: [
+      output: joinLines(
         `class FooService {}`,
         `const fooService = new FooService(1, 2);`,
-        `export default fooService;`,
-      ].join('\n'),
+        `export default fooService;`
+      ),
     },
     // Wrong instance name is reported with no safe fix.
     {
       filename: 'Foo.service.ts',
-      code: [`class FooService {}`, `const svc = new FooService();`, `export default svc;`].join(
-        '\n'
+      code: joinLines(
+        `class FooService {}`,
+        `const svc = new FooService();`,
+        `export default svc;`
       ),
       errors: [{ messageId: 'instanceName' }],
       output: null,
     },
-    // A top-level function declaration is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `function helper() {}`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelFunction' }],
-    },
-    // A top-level value `const` is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `const MAX = 5;`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelVariable' }],
-    },
-    // A top-level arrow-function `const` is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `const helper = () => {};`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelVariable' }],
-    },
-    // A top-level named `export const` is forbidden.
-    {
-      filename: 'Foo.service.ts',
-      code: [
-        `class FooService {}`,
-        `export const value = 1;`,
-        `const fooService = new FooService();`,
-        `export default fooService;`,
-      ].join('\n'),
-      errors: [{ messageId: 'noTopLevelVariable' }],
-    },
     // More than one class is not allowed.
     {
       filename: 'Foo.service.ts',
-      code: [
+      code: joinLines(
         `class AService {}`,
         `class BService {}`,
         `const aService = new AService();`,
-        `export default aService;`,
-      ].join('\n'),
+        `export default aService;`
+      ),
       errors: [{ messageId: 'singleClassOnly' }],
     },
     // No class at all.

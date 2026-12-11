@@ -4,8 +4,6 @@ import { messages } from './messages';
 import { resolveServiceClass, type ServiceValidation } from './serviceModel';
 import { validateDefaultExportIsConstBound } from './validations/validateDefaultExportIsConstBound';
 import { validateFileNamingConvention } from './validations/validateFileNamingConvention';
-import { validateNoTopLevelFunctions } from './validations/validateNoTopLevelFunctions';
-import { validateNoTopLevelVariables } from './validations/validateNoTopLevelVariables';
 import { validateSingletonName } from './validations/validateSingletonName';
 
 /**
@@ -14,12 +12,7 @@ import { validateSingletonName } from './validations/validateSingletonName';
  * against the shared model. Add a new restriction by writing another module and
  * listing it here.
  */
-const validations: ServiceValidation[] = [
-  validateNoTopLevelFunctions,
-  validateNoTopLevelVariables,
-  validateSingletonName,
-  validateDefaultExportIsConstBound,
-];
+const validations: ServiceValidation[] = [validateSingletonName, validateDefaultExportIsConstBound];
 
 /**
  * Enforces the singleton-service file shape according to the standards that seem to help the most
@@ -32,7 +25,7 @@ export const serviceFileStructure = createRule({
     fixable: 'code',
     docs: {
       description:
-        'A service file must contain exactly one named, JSDoc-documented class with no top-level functions or variables, and must export a fresh instance via a `const`-bound singleton rather than inline.',
+        'A service file must contain exactly one named class and must export a fresh instance via a `const`-bound singleton rather than inline.',
     },
     messages,
     schema: [],

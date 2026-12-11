@@ -1,4 +1,5 @@
 import { type Linter } from 'eslint';
+import { classFileStructure } from './class-file-structure/class-file-structure';
 import { noPrivateModifier } from './no-private-modifier/no-private-modifier';
 import { serviceFileStructure } from './service-file-structure/service-file-structure';
 
@@ -9,6 +10,7 @@ const aneuholdPlugin = {
   meta: { name: 'aneuhold' },
   rules: {
     'no-private-modifier': noPrivateModifier,
+    'class-file-structure': classFileStructure,
     'service-file-structure': serviceFileStructure,
   },
 };
@@ -29,10 +31,10 @@ const aneuholdPlugin = {
 const compatiblePlugin: { meta: { name: string } } = aneuholdPlugin;
 
 /**
- * Flat-config fragment that registers the `aneuhold` plugin and enables its
- * rules. Drop it into a config block's `extends` array (or spread it into a
- * standalone config object); either way it inherits the host block's `files`
- * scope.
+ * Flat-config fragment that registers the `aneuhold` plugin, enables its rules,
+ * and sets the class member order those rules are designed around. Drop it into
+ * a config block's `extends` array (or spread it into a standalone config
+ * object); either way it inherits the host block's `files` scope.
  */
 export const aneuholdRules: Linter.Config = {
   plugins: {
@@ -40,6 +42,27 @@ export const aneuholdRules: Linter.Config = {
   },
   rules: {
     'aneuhold/no-private-modifier': 'error',
+    'aneuhold/class-file-structure': 'error',
     'aneuhold/service-file-structure': 'error',
+    // Fields, then the constructor, then methods by visibility with static before instance.
+    // Fields are not ordered by visibility because their initializers run in declaration order
+    // and may read fields declared above them.
+    // See https://typescript-eslint.io/rules/member-ordering/
+    '@typescript-eslint/member-ordering': [
+      'error',
+      {
+        default: [
+          'static-field',
+          'instance-field',
+          'constructor',
+          'public-static-method',
+          'public-instance-method',
+          'protected-static-method',
+          'protected-instance-method',
+          ['private-static-method', '#private-static-method'],
+          ['private-instance-method', '#private-instance-method'],
+        ],
+      },
+    ],
   },
 };

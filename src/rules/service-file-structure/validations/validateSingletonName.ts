@@ -1,9 +1,10 @@
 import { AST_NODE_TYPES } from '@typescript-eslint/utils';
-import { type ServiceValidation, singletonInfo } from '../serviceModel';
+import { newInstanceBinding } from '../../../utils/newInstanceBinding';
+import type { ServiceValidation } from '../serviceModel';
 
 /**
  * Requires the singleton binding `const <name> = new <ClassName>()` to use the
- * conventional instance name — the class name with a lowercased first letter.
+ * conventional instance name: the class name with a lowercased first letter.
  *
  * @param context The rule context
  * @param model The shared service model
@@ -14,12 +15,12 @@ export const validateSingletonName: ServiceValidation = (context, model) => {
       continue;
     }
 
-    const info = singletonInfo(statement, model.className);
-    if (info.isSingleton && info.name !== model.instance) {
+    const binding = newInstanceBinding(statement);
+    if (binding?.className === model.className && binding.name !== model.instance) {
       context.report({
-        node: info.declarator ?? statement,
+        node: binding.declarator,
         messageId: 'instanceName',
-        data: { expected: model.instance, className: model.className, actual: info.name ?? '' },
+        data: { expected: model.instance, className: model.className, actual: binding.name },
       });
     }
   }
