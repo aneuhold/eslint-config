@@ -86,9 +86,9 @@ ruleTester.run('class-file-structure', classFileStructure, {
         { messageId: 'noTopLevelType' },
       ],
     },
-    // A class in a `types.ts` file is held to the same check.
+    // A class in a types file is held to the same check.
     {
-      filename: 'types.ts',
+      filename: 'Foo.types.ts',
       code: joinLines(`export type A = string;`, `export class FooError {}`),
       errors: [{ messageId: 'noTopLevelType' }],
     },

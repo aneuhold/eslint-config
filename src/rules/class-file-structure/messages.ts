@@ -9,7 +9,7 @@ export const messages = {
   noTopLevelVariable:
     'A file that exports a class must not declare variables outside the class; use a private static or instance field instead. The only exception is a singleton binding such as `const fooService = new FooService();`.',
   noTopLevelType:
-    'A file that exports a class must not declare types outside the class. Consider, in order: using an existing type or a utility type, adding this type to an appropriate existing types location, or creating a new `types.ts` file.',
+    'A file that exports a class must not declare types outside the class. Consider, in order: using an existing type or a utility type, adding this type to an appropriate existing types location, or, when only this file uses it, moving it into a sibling `<file name>.types.ts` file (for example `Foo.service.ts` -> `Foo.service.types.ts`). Name types moved there specifically enough to be unique across the project (for example `FooServiceOptions` rather than `Options`).',
 };
 
 /**
