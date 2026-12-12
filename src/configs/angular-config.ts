@@ -12,6 +12,7 @@ import stylisticJs from '@stylistic/eslint-plugin-js';
 import stylisticTs from '@stylistic/eslint-plugin-ts';
 import eslintPluginImport from 'eslint-plugin-import';
 import eslintPluginJsdoc from 'eslint-plugin-jsdoc';
+import eslintPluginPerfectionist from 'eslint-plugin-perfectionist';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports';
 
@@ -37,6 +38,7 @@ export default defineConfig(
     plugins: {
       import: eslintPluginImport,
       jsdoc: eslintPluginJsdoc,
+      perfectionist: eslintPluginPerfectionist,
       'unused-imports': eslintPluginUnusedImports,
       '@stylistic/js': stylisticJs,
       '@stylistic/ts': stylisticTs,
@@ -62,9 +64,6 @@ export default defineConfig(
           suffixes: ['Component', 'Page'],
         },
       ],
-      // Below rule was turned off to allow for member-ordering to take
-      // precedence.
-      '@typescript-eslint/adjacent-overload-signatures': 'off',
       '@typescript-eslint/no-empty-object-type': 'warn',
       '@typescript-eslint/no-unsafe-function-type': 'warn',
       '@stylistic/ts/member-delimiter-style': [
@@ -80,7 +79,9 @@ export default defineConfig(
           },
         },
       ],
-      '@typescript-eslint/member-ordering': 'warn',
+      // Default member groups. `unsorted` keeps source order within each group, where the default
+      // would sort alphabetically. See https://perfectionist.dev/rules/sort-classes
+      'perfectionist/sort-classes': ['warn', { type: 'unsorted' }],
       '@typescript-eslint/no-empty-function': 'off',
       '@typescript-eslint/no-empty-interface': 'warn',
       '@typescript-eslint/no-explicit-any': 'off',
