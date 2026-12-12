@@ -1,5 +1,6 @@
 import eslint from '@eslint/js';
 import jsdoc from 'eslint-plugin-jsdoc';
+import perfectionist from 'eslint-plugin-perfectionist';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import { defineConfig } from 'eslint/config';
 import globals from 'globals';
@@ -16,6 +17,9 @@ export default defineConfig(
       eslintPluginPrettierRecommended,
       aneuholdRules,
     ],
+    plugins: {
+      perfectionist,
+    },
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
@@ -53,6 +57,24 @@ export default defineConfig(
       // Turned off because it doesn't seem too helpful, and it likes to error
       // on things that seem to be just fine in generics.
       '@typescript-eslint/no-unnecessary-type-parameters': 'off',
+      // See https://perfectionist.dev/rules/sort-classes
+      'perfectionist/sort-classes': [
+        'error',
+        {
+          type: 'unsorted',
+          groups: [
+            'static-property',
+            'property',
+            'constructor',
+            'static-method',
+            'method',
+            'protected-static-method',
+            'protected-method',
+            'private-static-method',
+            'private-method',
+          ],
+        },
+      ],
       // Ban type assertions (as X) to prevent type-avoidance
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       // Ban the `object` type to prevent type-avoidance
