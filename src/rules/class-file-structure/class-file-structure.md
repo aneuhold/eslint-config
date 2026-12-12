@@ -26,11 +26,15 @@ ignored. Declaration files (`*.d.ts`) are ignored.
    `const fooService = new FooService();`.
 3. **No types outside the class**: type aliases, interfaces, and enums, bare or
    exported. Consider, in order: using an existing type or a utility type,
-   adding the type to an appropriate existing types location, or creating a new
-   `types.ts` file. A class in a `types.ts` file is held to the same check, so
-   classes belong outside types files.
+   adding the type to an appropriate existing types location, or, when only this
+   file uses it, moving it into a sibling `<file name>.types.ts` file (for
+   example `Foo.service.ts` gets `Foo.service.types.ts`). A type moved there
+   gets a name specific enough to be unique across the project, such as
+   `FooServiceOptions` rather than `Options`, since it is still importable from
+   anywhere. A class in a types file is held to the same check, so classes
+   belong outside types files.
 
-Imports, re-exports (`export type { Bar } from './types';`), and other
+Imports, re-exports (`export type { FooBar } from './Foo.types';`), and other
 statements are left alone.
 
 ## Autofix
@@ -57,7 +61,7 @@ export class Foo {
 Examples of **correct** code:
 
 ```ts
-import type { FooOptions } from './types';
+import type { FooOptions } from './Foo.types';
 
 export class Foo {
   static readonly #MAX_RETRIES = 3;

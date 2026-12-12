@@ -23,7 +23,8 @@ const isTypeDeclaration = (statement: TSESTree.ProgramStatement): boolean => {
 
 /**
  * Forbids type aliases, interfaces, and enums declared at the top level of a
- * class file, bare or exported. They belong in a `types.ts` file.
+ * class file, bare or exported. They belong in a types file, such as a
+ * sibling `<file name>.types.ts` file.
  *
  * @param context The rule context
  * @param model The shared class file model
